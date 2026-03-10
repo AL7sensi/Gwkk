@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALEMÃO SENSI 👑 - OMNI SUPREME V4</title>
+    <style>
+        :root {
+            --primary: #ff0000;
+            --bg: #050505;
+            --card: rgba(10, 10, 10, 0.98);
+            --border: #1a1a1a;
+            --text: #ffffff;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: transparent; color: var(--text);
+            font-family: 'Segoe UI', sans-serif; overflow: hidden;
+        }
+
+        /* --- CÍRCULO FOV 360° --- */
+        #fovLayer {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none; z-index: 5; display: none;
+            justify-content: center; align-items: center;
+        }
+        #fovCircle {
+            border: 2px solid var(--primary); border-radius: 50%;
+            box-shadow: 0 0 20px var(--primary); width: 300px; height: 300px;
+        }
+
+        /* --- CHUVA INFINITA --- */
+        #canvasRain { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; }
+
+        /* --- ÍCONE FLUTUANTE --- */
+        #floatingIcon {
+            position: fixed; top: 15%; left: 15px; width: 60px; height: 60px;
+            background: var(--bg); border: 2px solid var(--primary);
+            border-radius: 50%; z-index: 1000; display: none;
+            justify-content: center; align-items: center; cursor: pointer;
+            box-shadow: 0 0 20px var(--primary); color: var(--primary); font-size: 24px; font-weight: 900;
+        }
+
+        /* --- PAINEL PRINCIPAL --- */
+        .main-panel {
+            width: 350px; background: var(--card); border: 1px solid var(--primary);
+            border-radius: 15px; position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); height: 96vh; display: flex;
+            flex-direction: column; z-index: 999; box-shadow: 0 0 50px #000;
+        }
+
+        .header { text-align: center; padding: 15px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; cursor: move; }
+        .header h1 { color: var(--primary); font-size: 16px; margin: 0; font-weight: 900; text-shadow: 0 0 10px var(--primary); letter-spacing: 2px; }
+        .min-btn { color: #fff; cursor: pointer; font-size: 24px; font-weight: 900; }
+
+        .scroll-area { flex: 1; overflow-y: auto; padding: 15px; scrollbar-width: none; }
+        .scroll-area::-webkit-scrollbar { display: none; }
+
+        .section-title { color: var(--primary); font-size: 10px; font-weight: 900; text-transform: uppercase; margin: 18px 0 8px 0; border-left: 3px solid var(--primary); padding-left: 8px; }
+
+        /* --- CONTROLES DE COR --- */
+        .config-box { background: #111; padding: 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 8px; }
+        .row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; }
+        input[type="color"] { -webkit-appearance: none; border: none; width: 40px; height: 25px; cursor: pointer; background: none; }
+
+        .opt { background: #0f0f0f; border: 1px solid var(--border); padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; cursor: pointer; font-size: 12px; transition: 0.2s; }
+        .dot { width: 14px; height: 14px; border: 2px solid #333; border-radius: 50%; transition: 0.3s; }
+        
+        .opt.active { border-color: var(--primary); background: rgba(255,255,255,0.03); }
+        .opt.active .dot { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 10px var(--primary); }
+
+        input[type=range] { width: 100%; -webkit-appearance: none; background: #222; height: 4px; border-radius: 5px; margin-top: 10px;}
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: var(--primary); border-radius: 50%; border: 1px solid #fff; }
+
+        .btn-inject { background: var(--primary); color: #000; border: none; padding: 18px; font-weight: 900; text-transform: uppercase; cursor: pointer; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px; }
+    </style>
+</head>
+<body>
+
+<div id="fovLayer"><div id="fovCircle"></div></div>
+<canvas id="canvasRain"></canvas>
+<div id="floatingIcon" onclick="toggleMenu()">👑</div>
+
+<div class="main-panel" id="panel">
+    <div class="header">
+        <span></span><h1>ALEMÃO SENSI 👑</h1><span class="min-btn" onclick="toggleMenu()">—</span>
+    </div>
+
+    <div class="scroll-area">
+        <div class="section-title">🎨 CUSTOMIZAÇÃO & SISTEMA</div>
+        <div class="config-box">
+            <div class="row"><span>COR DO TEMA:</span><input type="color" id="mainColorPicker" value="#ff0000" oninput="updateSystemColor(this.value)"></div>
+        </div>
+        <div class="opt" id="rgbMode" onclick="toggleRGB()"><span>Modo Arco-Íris RGB</span><div class="dot"></div></div>
+        <div class="opt" id="external" onclick="toggleHack('external')"><span>Flutuante Externo Ativo</span><div class="dot"></div></div>
+
+        <div class="section-title">🎯 COMBATE (AIMBOT)</div>
+        <div class="opt" id="aim_boot" onclick="toggleHack('aim_boot')"><span>Aim Boot (100% Capa)</span><div class="dot"></div></div>
+        <div class="opt" id="aim_lock" onclick="toggleHack('aim_lock')"><span>Mira Grudada (Lock)</span><div class="dot"></div></div>
+        <div class="opt" id="aim_pixel" onclick="toggleHack('aim_pixel')"><span>Auto Pull Pixel</span><div class="dot"></div></div>
+        <div class="opt" id="aim_neck" onclick="toggleHack('aim_neck')"><span>Focar Pescoço/Cabeça</span><div class="dot"></div></div>
+        <div class="opt" id="aim_shot" onclick="toggleHack('aim_shot')"><span>Aim Shot (Paredes)</span><div class="dot"></div></div>
+        <div class="opt" id="ignore_knock" onclick="toggleHack('ignore_knock')"><span>Ignorar Derrubados</span><div class="dot"></div></div>
+
+        <div class="section-title">👁️ VISUAL & FOV 360°</div>
+        <div class="opt" id="fovToggle" onclick="toggleFovCircle()"><span>Exibir Círculo FOV 360°</span><div class="dot"></div></div>
+        <div class="config-box">
+            <div class="row"><span>RAIO DO CÍRCULO:</span><span id="fvVal">300</span></div>
+            <input type="range" id="fovRange" min="50" max="600" value="300" oninput="updateFovRadius(this.value)">
+        </div>
+        <div class="opt" id="esp_line" onclick="toggleHack('esp_line')"><span>ESP Antena (Linha)</span><div class="dot"></div></div>
+        <div class="opt" id="esp_box" onclick="toggleHack('esp_box')"><span>ESP Box / Skeleton</span><div class="dot"></div></div>
+        <div class="opt" id="esp_name" onclick="toggleHack('esp_name')"><span>ESP Nome/Distância</span><div class="dot"></div></div>
+
+        <div class="section-title">🔫 MODS DE ARMA</div>
+        <div class="opt" id="no_recoil" onclick="toggleHack('no_recoil')"><span>No Recoil (Mira Parada)</span><div class="dot"></div></div>
+        <div class="opt" id="fast_shot" onclick="toggleHack('fast_shot')"><span>Tiro Rápido (Speed Shot)</span><div class="dot"></div></div>
+        <div class="opt" id="zero_reload" onclick="toggleHack('zero_reload')"><span>Recarga Instantânea</span><div class="dot"></div></div>
+
+        <div class="section-title">🏃 MOVIMENTAÇÃO</div>
+        <div class="opt" id="speed_hack" onclick="toggleHack('speed_hack')"><span>Speed Hack (Correr 2x)</span><div class="dot"></div></div>
+        <div class="opt" id="fast_med" onclick="toggleHack('fast_med')"><span>Kit Médico Rápido</span><div class="dot"></div></div>
+
+        <div class="section-title">🛡️ SEGURANÇA & BYPASS</div>
+        <div class="opt" id="bypass" onclick="toggleHack('bypass')"><span>🛡️ BYPASS ULTRA ANTI-BAN</span><div class="dot"></div></div>
+        <div class="opt" id="regedit" onclick="toggleHack('regedit')"><span>Regedit Permanente VIP</span><div class="dot"></div></div>
+        <div class="opt" id="fps_boost" onclick="toggleHack('fps_boost')"><span>FPS Boost (Max Performance)</span><div class="dot"></div></div>
+    </div>
+
+    <button class="btn-inject" onclick="saveAndInject()">SALVAR & INJETAR SUPREME</button>
+</div>
+
+<script>
+    const storage = localStorage;
+    let isRGB = false, hue = 0, primaryColor = "#ff0000";
+
+    // --- CARREGAR ESTADOS (PERSISTÊNCIA 24H) ---
+    window.onload = () => {
+        const savedColor = storage.getItem("systemColor");
+        if(savedColor) { updateSystemColor(savedColor); document.getElementById("mainColorPicker").value = savedColor; }
+
+        const hacks = ["external", "aim_boot", "aim_lock", "aim_pixel", "aim_neck", "aim_shot", "ignore_knock", "fovToggle", "esp_line", "esp_box", "esp_name", "no_recoil", "fast_shot", "zero_reload", "speed_hack", "fast_med", "bypass", "regedit", "fps_boost", "rgbMode"];
+        
+        hacks.forEach(id => {
+            if(storage.getItem(id) === "true") {
+                const el = document.getElementById(id);
+                if(el) {
+                    el.classList.add('active');
+                    if(id === "fovToggle") toggleFovCircle(true);
+                    if(id === "rgbMode") isRGB = true;
+                }
+            }
+        });
+
+        const savedFov = storage.getItem("fovValue");
+        if(savedFov) {
+            document.getElementById("fovRange").value = savedFov;
+            updateFovRadius(savedFov);
+        }
+    };
+
+    function updateSystemColor(val) {
+        primaryColor = val;
+        document.documentElement.style.setProperty('--primary', val);
+        storage.setItem("systemColor", val);
+    }
+
+    function toggleRGB() {
+        isRGB = !isRGB;
+        const el = document.getElementById('rgbMode');
+        el.classList.toggle('active');
+        storage.setItem('rgbMode', isRGB);
+    }
+
+    function toggleHack(id) {
+        const el = document.getElementById(id);
+        el.classList.toggle('active');
+        storage.setItem(id, el.classList.contains('active'));
+    }
+
+    function toggleFovCircle(force) {
+        const el = document.getElementById('fovToggle');
+        if(!force) el.classList.toggle('active');
+        storage.setItem('fovToggle', el.classList.contains('active'));
+        document.getElementById('fovLayer').style.display = el.classList.contains('active') ? 'flex' : 'none';
+    }
+
+    function updateFovRadius(val) {
+        const circle = document.getElementById('fovCircle');
+        document.getElementById('fvVal').innerText = val;
+        circle.style.width = val + 'px'; circle.style.height = val + 'px';
+        storage.setItem("fovValue", val);
+    }
+
+    // --- MOTOR DE CHUVA ---
+    const canvas = document.getElementById('canvasRain');
+    const ctx = canvas.getContext('2d');
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+    const drops = Array(Math.floor(canvas.width / 12)).fill(0);
+
+    function drawRain() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.2)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (isRGB) { hue = (hue + 1) % 360; primaryColor = `hsl(${hue}, 100%, 50%)`; document.documentElement.style.setProperty('--primary', primaryColor); }
+        ctx.fillStyle = primaryColor;
+        drops.forEach((y, i) => {
+            ctx.fillRect(i * 12, y, 1, 22);
+            if (y > canvas.height) drops[i] = -20;
+            drops[i] += 18;
+        });
+        requestAnimationFrame(drawRain);
+    }
+    drawRain();
+
+    function toggleMenu() {
+        const p = document.getElementById('panel'), i = document.getElementById('floatingIcon');
+        p.style.display = (p.style.display === 'none') ? 'flex' : 'none';
+        i.style.display = (p.style.display === 'none') ? 'flex' : 'none';
+    }
+
+    function saveAndInject() {
+        alert("SUPREME TOTAL INJETADO!\nCores, FOV e Funções salvos 24h.");
+        toggleMenu();
+    }
+</script>
+</body>
+</html>
